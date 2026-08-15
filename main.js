@@ -941,14 +941,15 @@ function bindLocomotion(model, ownClips) {
   const mixer = new THREE.AnimationMixer(model);
   let idleClip = ownClips && ownClips[0] ? ownClips[0] : null;
   let walkClip = null;
-  let sambaIdle = !!idleClip;
+  const clipName = (idleClip && idleClip.name) || "";
+  let sambaIdle = /samba|danc/i.test(clipName);
   const idle = idleClip ? mixer.clipAction(idleClip) : null;
   const walk = walkClip ? mixer.clipAction(walkClip) : null;
   if (idle) {
     idle.enabled = true;
     idle.setEffectiveWeight(1);
     idle.setLoop(THREE.LoopRepeat, Infinity);
-    if (sambaIdle) idle.timeScale = 0.42;
+    idle.timeScale = sambaIdle ? 0.42 : 1;
     idle.play();
   }
   if (walk) {
@@ -1223,10 +1224,10 @@ async function loadCaster() {
     const root = rigTexturedHuman(
       model,
       gltf.animations || [],
-      "samba",
+      "human",
       HUMAN_URL
     );
-    finishLoad(root, "samba");
+    finishLoad(root, "human");
   } catch (err) {
     finishLoad(null, "fallback");
   }

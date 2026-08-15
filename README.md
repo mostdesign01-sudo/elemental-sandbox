@@ -44,14 +44,13 @@ python3 -m http.server 8080
 4. **Radiant Vision** — 神光环 + 光柱脉冲
 5. **Pillar of Light** — 垂直圣光柱 + 地面符印
 
-角色加载同源 `./models/human.glb`（Mixamo Samba Dancing，保留皮肤/脸/头发/衣服贴图）。不再使用 Xbot。加载失败时才用程序人形。右侧 **VFX Editor** 可调 Bloom / 雾 / 曝光 / 尘埃 / God Rays 以及各法术颜色与强度。
+角色加载同源 `./models/human.glb`（Mixamo 写实青年：浅肤色、深发、棕色背心、牛仔裤、靴子；贴图已嵌入 GLB）。Idle 动画来自同一导出。不再使用 Samba / Xbot / Alpha 人体模型。加载失败时才用程序人形。右侧 **VFX Editor** 可调 Bloom / 雾 / 曝光 / 尘埃 / God Rays 以及各法术颜色与强度。
 
 ## 文件
 
 - `index.html` — 页面、HUD、VFX Editor、触控层、CDN import map
 - `main.js` — 场景、GLTF 角色、粒子、法术、镜头、触控
-- `models/human.glb` — Mixamo Samba 施法者（同源）
-- `models/samba.fbx` — 原始 FBX 备份
+- `models/human.glb` — Mixamo 写实青年施法者（嵌入 diffuse 贴图 + Idle）
 - `elemental-sandbox-mobile.html` — 单文件手机备用（UMD）
 - `README.md` — 本说明
 
