@@ -1,30 +1,31 @@
 # ELEMENTAL SANDBOX
 
-给 Hao 的单机网页法术沙盒。暗夜平原、第三人称法师、五种带粒子/光效的法术。无需构建、无需登录。
+给 Hao 的单机网页法术沙盒。暗夜平原、第三人称施法者、五种带粒子/光效的法术。无需构建、无需 npm。
 
-**直接玩（手机 / 电脑浏览器）：**
+线上：<https://mostdesign01-sudo.github.io/elemental-sandbox/>
 
-https://mostdesign01-sudo.github.io/elemental-sandbox/
+电脑和手机都能玩。GitHub Pages 提供的是 **模块版**（`index.html` + `main.js`，Three r160 + UnrealBloom）。
 
-点开即可进游戏，不要用微信内置浏览器。第一次打开需要能访问 jsDelivr（加载 Three.js）。
+## 怎么打开（电脑）
 
-## 怎么玩
+推荐用本地静态服务器（ES Module + import map 在 `file://` 下部分浏览器会拦）：
 
-### 手机
+```bash
+cd elemental-sandbox
+python3 -m http.server 8080
+```
 
-| 手势 / 按钮 | 作用 |
-| --- | --- |
-| **点击开始** | 关掉开场卡，进入沙盒（不锁鼠标） |
-| **左半边拖动摇杆** | 相对镜头移动（只在按住时显示） |
-| **右半边滑动** | 绕角色转视角 |
-| **右半边轻点** 或 **CAST** | 朝角色前方准星落点施法 |
-| **JUMP** | 跳跃 |
-| **底栏图标** | 选择法术 |
-| **VFX** | 展开/收起特效开关 |
+然后浏览器打开：<http://localhost:8080/>
 
-双手拇指：左手移动、右手看+施法。单手也能点 CAST / JUMP。
+首次需要能访问 CDN（jsDelivr 上的 Three.js r160.1、Xbot.glb、Google Fonts）。
 
-### 电脑
+## 手机怎么玩
+
+打开同一 Pages 地址即可。左摇杆移动、右滑视角、点按或 CAST 施法、JUMP 跳跃、底栏选法术、VFX 打开特效面板。
+
+单文件 `elemental-sandbox-mobile.html` 仍可用于 `file://`（无真 Bloom）。完整画面请用模块版 / Pages。
+
+## 电脑操作
 
 | 按键 | 作用 |
 | --- | --- |
@@ -34,22 +35,22 @@ https://mostdesign01-sudo.github.io/elemental-sandbox/
 | **空格** | 跳跃 |
 | **1–5** | 选择法术 |
 | **鼠标左键** / **F** / **E** | 朝准星落点施法 |
-| **Esc** | 解除鼠标锁定 |
 
 ## 法术
 
-1. **Fire Strike** — 火球 + 爆炸冲击波
+1. **Fire Strike** — 火球 + 缎带拖尾 + 爆炸与焦痕
 2. **Ice Shard** — 冰晶弹 + 霜爆与碎冰
-3. **Meteor Strike** — 天降陨石、地面熔坑
-4. **Radiant Vision** — 短暂神光揭示脉冲
-5. **Pillar of Light** — 垂直圣光柱
+3. **Meteor Strike** — 天降陨石、地面熔坑、镜头震动
+4. **Radiant Vision** — 神光环 + 光柱脉冲
+5. **Pillar of Light** — 垂直圣光柱 + 地面符印
 
-场上有暗晶与怨灵球，击中会闪光、碎裂，稍后重生。右侧 **VFX** 面板可开关 Bloom、雾、God Rays。
+角色优先加载 Three 示例的 Xbot.glb（再染成典礼法师外观）。加载失败时使用改进的程序人形。右侧 **VFX Editor** 可调 Bloom / 雾 / 曝光 / 尘埃 / God Rays 以及各法术颜色与强度。
 
-## 注意
+## 文件
 
-- **微信 / 支付宝内置浏览器** 常拦 CDN 或 WebGL，请用系统 Safari / Chrome 打开。
-- 第一次打开必须联网（jsDelivr 上的 Three.js）。公司网 / 校园网若拦 CDN，画面会停在开场卡。
-- 低端安卓若掉帧，把 VFX 里的 Bloom / God Rays 关掉。
+- `index.html` — 页面、HUD、VFX Editor、触控层、CDN import map
+- `main.js` — 场景、GLTF 角色、粒子、法术、镜头、触控
+- `elemental-sandbox-mobile.html` — 单文件手机备用（UMD）
+- `README.md` — 本说明
 
-技术：Vanilla JS + Three.js r160.1。角色与场景全部用程序几何体，无外部模型。
+技术：Vanilla JS + Three.js r160.1。EffectComposer + UnrealBloomPass + ACES + vignette。无构建步骤。
