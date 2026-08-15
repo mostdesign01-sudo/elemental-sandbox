@@ -87,36 +87,36 @@
 
     .left-dock {
       position: absolute;
-      top: calc(22px + var(--safe-t));
-      left: calc(22px + var(--safe-l));
-      width: 268px;
-      padding: 18px 18px 16px;
+      top: calc(16px + var(--safe-t));
+      left: calc(16px + var(--safe-l));
+      width: 228px;
+      padding: 12px 14px 11px;
     }
     .title {
       font-family: "Cinzel", serif;
       font-weight: 900;
-      font-size: 17px;
-      letter-spacing: 0.22em;
+      font-size: 14px;
+      letter-spacing: 0.20em;
       color: var(--gold);
       text-shadow: 0 0 18px rgba(228,197,106,0.35);
       line-height: 1.25;
     }
     .subtitle {
-      margin-top: 4px;
-      font-size: 11px;
-      letter-spacing: 0.28em;
+      margin-top: 3px;
+      font-size: 10px;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
       color: var(--muted);
     }
     .rule {
-      height: 1px; margin: 14px 0 12px;
+      height: 1px; margin: 10px 0 8px;
       background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
       opacity: 0.7;
     }
     .spell-row {
-      display: flex; align-items: center; gap: 10px;
-      padding: 6px 6px; border-radius: 4px;
-      font-size: 14px; letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+      padding: 3px 4px; border-radius: 3px;
+      font-size: 12px; letter-spacing: 0.05em;
       color: #cfc8b4;
       transition: background 0.15s, color 0.15s;
     }
@@ -134,18 +134,18 @@
       box-shadow: 0 0 8px currentColor;
     }
     .move-row {
-      margin-top: 8px; padding-top: 8px;
+      margin-top: 6px; padding-top: 6px;
       border-top: 1px solid rgba(196,168,98,0.12);
-      font-size: 13px; color: var(--muted); letter-spacing: 0.08em;
+      font-size: 11px; color: var(--muted); letter-spacing: 0.08em;
     }
     .move-row b { color: var(--gold); font-weight: 600; }
 
     /* ---- lil-gui-like VFX Editor ---- */
     .gui {
       position: absolute;
-      top: calc(18px + var(--safe-t));
-      right: calc(18px + var(--safe-r));
-      width: 256px;
+      top: calc(14px + var(--safe-t));
+      right: calc(14px + var(--safe-r));
+      width: 238px;
       max-height: calc(100vh - 36px - var(--safe-t) - var(--safe-b));
       overflow-x: hidden;
       overflow-y: auto;
@@ -155,31 +155,32 @@
       box-shadow: 0 12px 40px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,230,160,0.05);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      font-size: 11px;
-      letter-spacing: 0.04em;
+      font-size: 10px;
+      letter-spacing: 0.03em;
+      font-family: "Rajdhani", "SF Mono", Menlo, Consolas, monospace;
     }
     .gui::-webkit-scrollbar { width: 6px; }
     .gui::-webkit-scrollbar-thumb { background: rgba(196,168,98,0.35); border-radius: 4px; }
     .gui-title {
       font-family: "Cinzel", serif;
-      font-size: 11px;
-      letter-spacing: 0.26em;
+      font-size: 10px;
+      letter-spacing: 0.24em;
       color: var(--gold);
-      padding: 11px 12px 9px;
+      padding: 8px 10px 6px;
       border-bottom: 1px solid rgba(196,168,98,0.2);
       background: linear-gradient(180deg, rgba(228,197,106,0.08), transparent);
       text-shadow: 0 0 12px rgba(228,197,106,0.25);
     }
     .gui-sub {
-      padding: 0 12px 8px;
-      font-size: 10px;
+      padding: 0 10px 6px;
+      font-size: 9px;
       letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #6e685c;
     }
     .gui-folder { border-bottom: 1px solid rgba(255,255,255,0.04); }
     .gui-head {
-      padding: 7px 10px;
+      padding: 5px 8px;
       background: rgba(228,197,106,0.07);
       cursor: pointer;
       letter-spacing: 0.16em;
@@ -192,20 +193,22 @@
     .gui-folder:not(.open) .gui-head::before { content: "▸"; }
     .gui-folder:not(.open) .gui-body { display: none; }
     .gui-row {
-      display: flex; align-items: center; gap: 8px;
-      padding: 5px 10px;
+      display: flex; align-items: center; gap: 6px;
+      padding: 2px 8px;
       border-bottom: 1px solid rgba(255,255,255,0.035);
-      min-height: 26px;
+      min-height: 20px;
       color: #c8c2b4;
     }
     .gui-row span.name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .gui-row i.val {
-      width: 34px; text-align: right; color: var(--gold);
+      width: 36px; text-align: right; color: var(--gold);
       font-style: normal; font-size: 10px; font-variant-numeric: tabular-nums;
+      font-family: "SF Mono", Menlo, Consolas, ui-monospace, monospace;
+      letter-spacing: 0;
     }
     .gui-row input[type="range"] {
       -webkit-appearance: none; appearance: none;
-      width: 92px; height: 3px;
+      width: 88px; height: 2px;
       background: #2a2d38; border-radius: 2px; outline: none;
     }
     .gui-row input[type="range"]::-webkit-slider-thumb {
@@ -238,27 +241,27 @@
       box-shadow: 0 0 8px var(--gold);
     }
     .gui-foot {
-      padding: 8px 10px 10px;
-      font-size: 10px; letter-spacing: 0.12em;
+      padding: 6px 8px 8px;
+      font-size: 9px; letter-spacing: 0.12em;
       color: #5a564c; text-transform: uppercase;
     }
 
     .hotbar {
       position: absolute; left: 50%;
-      bottom: calc(22px + var(--safe-b));
+      bottom: calc(18px + var(--safe-b));
       transform: translateX(-50%);
-      display: flex; gap: 12px;
+      display: flex; gap: 7px;
       pointer-events: auto;
       z-index: 8;
     }
     .slot {
-      width: 74px; height: 84px;
-      min-width: 48px; min-height: 48px;
+      width: 54px; height: 60px;
+      min-width: 44px; min-height: 44px;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-      padding-bottom: 7px;
-      background: rgba(8,10,18,0.82);
-      border: 1px solid rgba(196,168,98,0.28);
-      border-radius: 8px;
+      padding-bottom: 5px;
+      background: rgba(8,10,18,0.72);
+      border: 1px solid rgba(196,168,98,0.22);
+      border-radius: 4px;
       position: relative;
       cursor: pointer;
       box-shadow: 0 8px 28px rgba(0,0,0,0.5), inset 0 0 18px rgba(0,0,0,0.25);
@@ -281,11 +284,11 @@
       box-shadow: 0 0 12px var(--gold);
     }
     .slot .icon {
-      position: absolute; top: 12px; width: 34px; height: 34px;
-      filter: drop-shadow(0 0 8px var(--glow));
+      position: absolute; top: 8px; width: 22px; height: 22px;
+      filter: drop-shadow(0 0 6px var(--glow));
     }
     .slot .hint {
-      position: relative; font-size: 12px; letter-spacing: 0.16em;
+      position: relative; font-size: 10px; letter-spacing: 0.14em;
       color: var(--gold); font-weight: 700;
     }
     .slot .cd {
@@ -317,7 +320,7 @@
 
     .hint-bar {
       position: absolute; left: 50%;
-      bottom: calc(118px + var(--safe-b));
+      bottom: calc(88px + var(--safe-b));
       transform: translateX(-50%);
       font-size: 12px; letter-spacing: 0.16em;
       color: rgba(232,228,216,0.45);
@@ -577,13 +580,13 @@
         <div class="gui-body">
           <label class="gui-row"><span class="name">Exposure</span><input id="s-exposure" type="range" min="0.50" max="2.00" step="0.02" value="1.18" /><i class="val" id="v-exposure">1.18</i></label>
           <label class="gui-row"><span class="name">Fog</span><input id="tog-fog" type="checkbox" checked /><span class="switch"></span></label>
-          <label class="gui-row"><span class="name">Fog Density</span><input id="s-fog" type="range" min="0.002" max="0.028" step="0.001" value="0.010" /><i class="val" id="v-fog">0.010</i></label>
+          <label class="gui-row"><span class="name">Fog Density</span><input id="s-fog" type="range" min="0.002" max="0.028" step="0.001" value="0.008" /><i class="val" id="v-fog">0.008</i></label>
           <label class="gui-row"><span class="name">Dust</span><input id="tog-dust" type="checkbox" checked /><span class="switch"></span></label>
           <label class="gui-row"><span class="name">Dust Amount</span><input id="s-dust" type="range" min="0" max="2" step="0.05" value="1.00" /><i class="val" id="v-dust">1.00</i></label>
         </div>
       </div>
 
-      <div class="gui-folder open" data-folder="post">
+      <div class="gui-folder" data-folder="post">
         <div class="gui-head">Post-processing</div>
         <div class="gui-body">
           <label class="gui-row"><span class="name">Bloom</span><input id="tog-bloom" type="checkbox" checked /><span class="switch"></span></label>
@@ -594,7 +597,7 @@
         </div>
       </div>
 
-      <div class="gui-folder open" data-folder="shaders">
+      <div class="gui-folder" data-folder="shaders">
         <div class="gui-head">Shaders</div>
         <div class="gui-body">
           <label class="gui-row"><span class="name">God Rays</span><input id="tog-rays" type="checkbox" checked /><span class="switch"></span></label>

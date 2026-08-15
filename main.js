@@ -39,7 +39,7 @@ const vfx = {
   bloomThreshold: MOBILE ? 0.22 : 0.16,
   bloomRadius: MOBILE ? 0.38 : 0.52,
   fog: true,
-  fogDensity: MOBILE ? 0.012 : 0.010,
+  fogDensity: MOBILE ? 0.011 : 0.008,
   godRays: true,
   godRayIntensity: 1,
   dust: true,
@@ -64,8 +64,8 @@ const state = {
   wantStart: false,
   charKind: "none",
   yaw: 0,
-  pitch: -0.18,
-  aim: new THREE.Vector3(0, 0, -8),
+  pitch: -0.12,
+  aim: new THREE.Vector3(0, 0, -6),
   joyX: 0,
   joyY: 0,
   flash: 0,
@@ -294,17 +294,24 @@ function makeGroundMaps() {
     }
     g.putImageData(img, 0, 0);
     g.globalCompositeOperation = "lighter";
-    g.strokeStyle = "rgba(196,168,98,0.16)";
-    g.lineWidth = 1.2;
-    const rings = [[256, 256, 90], [256, 256, 140], [80, 90, 40], [400, 380, 50], [120, 400, 28]];
+    g.strokeStyle = "rgba(196,168,98,0.07)";
+    g.lineWidth = 1;
+    for (let i = 0; i <= 16; i++) {
+      const t = (i / 16) * w;
+      g.beginPath(); g.moveTo(t, 0); g.lineTo(t, w); g.stroke();
+      g.beginPath(); g.moveTo(0, t); g.lineTo(w, t); g.stroke();
+    }
+    g.strokeStyle = "rgba(196,168,98,0.14)";
+    g.lineWidth = 1.1;
+    const rings = [[256, 256, 48], [256, 256, 92], [256, 256, 150], [256, 256, 210], [70, 80, 26], [430, 400, 34], [100, 420, 18]];
     for (const [cx, cy, r] of rings) {
       g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
     }
-    g.strokeStyle = "rgba(196,168,98,0.1)";
-    for (let k = 0; k < 18; k++) {
+    g.strokeStyle = "rgba(196,168,98,0.08)";
+    for (let k = 0; k < 14; k++) {
       const x = (hash2(k, 3) * w);
       const y = (hash2(k, 7) * w);
-      const s = 8 + hash2(k, 11) * 16;
+      const s = 6 + hash2(k, 11) * 12;
       g.beginPath();
       g.moveTo(x, y - s); g.lineTo(x, y + s);
       g.moveTo(x - s, y); g.lineTo(x + s, y);
@@ -312,7 +319,7 @@ function makeGroundMaps() {
     }
   }, W, W);
   albedo.wrapS = albedo.wrapT = THREE.RepeatWrapping;
-  albedo.repeat.set(6, 6);
+  albedo.repeat.set(10, 10);
   albedo.anisotropy = 4;
 
   const rough = canvasTex((g, w) => {
@@ -329,7 +336,7 @@ function makeGroundMaps() {
     g.putImageData(img, 0, 0);
   }, 256, 256);
   rough.wrapS = rough.wrapT = THREE.RepeatWrapping;
-  rough.repeat.set(6, 6);
+  rough.repeat.set(10, 10);
   return { albedo, rough };
 }
 
@@ -369,8 +376,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x020208);
 scene.fog = new THREE.FogExp2(0x070914, vfx.fogDensity);
 
-const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 320);
-camera.position.set(0, 4.2, 8);
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.15, 420);
+camera.position.set(0, 6.8, 13.5);
 
 const VignetteShader = {
   uniforms: {
@@ -422,11 +429,11 @@ moon.position.set(-18, 28, 10);
 moon.castShadow = true;
 moon.shadow.mapSize.set(MOBILE ? 512 : 1024, MOBILE ? 512 : 1024);
 moon.shadow.camera.near = 4;
-moon.shadow.camera.far = 80;
-moon.shadow.camera.left = -30;
-moon.shadow.camera.right = 30;
-moon.shadow.camera.top = 30;
-moon.shadow.camera.bottom = -30;
+moon.shadow.camera.far = 110;
+moon.shadow.camera.left = -42;
+moon.shadow.camera.right = 42;
+moon.shadow.camera.top = 42;
+moon.shadow.camera.bottom = -42;
 scene.add(moon);
 const fill = new THREE.DirectionalLight(0x3a2a60, 0.22);
 fill.position.set(20, 8, -16);
@@ -463,13 +470,13 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(160, 32, 24), skyMat));
 
 const groundMaps = makeGroundMaps();
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(280, 280, 1, 1),
+  new THREE.PlaneGeometry(420, 420, 1, 1),
   new THREE.MeshStandardMaterial({
-    color: 0x6a7288,
+    color: 0x3a4050,
     map: groundMaps.albedo,
     roughnessMap: groundMaps.rough,
-    roughness: 0.92,
-    metalness: 0.16,
+    roughness: 0.94,
+    metalness: 0.12,
   })
 );
 ground.rotation.x = -Math.PI / 2;
@@ -478,10 +485,10 @@ scene.add(ground);
 
 function makeRuneRing(radius, color, y) {
   const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(radius, 0.028, 10, 72),
+    new THREE.TorusGeometry(radius, 0.014, 8, 80),
     new THREE.MeshStandardMaterial({
-      color, emissive: color, emissiveIntensity: 2.1,
-      roughness: 0.28, metalness: 0.45, transparent: true, opacity: 0.9,
+      color, emissive: color, emissiveIntensity: 1.35,
+      roughness: 0.32, metalness: 0.4, transparent: true, opacity: 0.72,
     })
   );
   ring.rotation.x = Math.PI / 2;
@@ -489,11 +496,42 @@ function makeRuneRing(radius, color, y) {
   return ring;
 }
 const playerRunes = new THREE.Group();
-playerRunes.add(makeRuneRing(1.35, 0x4aa8c8, 0.04));
-playerRunes.add(makeRuneRing(1.85, 0x2a5080, 0.035));
-playerRunes.add(makeRuneRing(2.25, 0xc4a24e, 0.03));
-playerRunes.children[2].material.emissiveIntensity = 0.9;
+playerRunes.add(makeRuneRing(0.82, 0x3a88a8, 0.035));
+playerRunes.add(makeRuneRing(1.18, 0x243860, 0.03));
+playerRunes.add(makeRuneRing(1.48, 0xa88840, 0.026));
+playerRunes.children[2].material.emissiveIntensity = 0.55;
+const playerSigil = new THREE.Mesh(
+  new THREE.CircleGeometry(1.42, 40),
+  new THREE.MeshBasicMaterial({
+    map: TEX.sigil, color: 0x8ec8d8, transparent: true, opacity: 0.28,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+  })
+);
+playerSigil.rotation.x = -Math.PI / 2;
+playerSigil.position.y = 0.022;
+playerRunes.add(playerSigil);
 scene.add(playerRunes);
+
+const stageRings = new THREE.Group();
+scene.add(stageRings);
+[[7.5, 0x2a3a48, 0.22], [14, 0x3a3220, 0.16], [24, 0x2a2838, 0.12], [38, 0x2a2418, 0.08], [56, 0x1a1820, 0.06]].forEach(([r, col, op]) => {
+  const m = new THREE.Mesh(
+    new THREE.TorusGeometry(r, 0.018, 6, 96),
+    new THREE.MeshStandardMaterial({
+      color: col, emissive: col, emissiveIntensity: 0.35,
+      roughness: 0.7, metalness: 0.2, transparent: true, opacity: op,
+    })
+  );
+  m.rotation.x = Math.PI / 2;
+  m.position.y = 0.018;
+  stageRings.add(m);
+});
+const gridHelper = new THREE.GridHelper(80, 40, 0x1c1e28, 0x12141c);
+gridHelper.position.y = 0.012;
+gridHelper.material.transparent = true;
+gridHelper.material.opacity = 0.10;
+gridHelper.material.depthWrite = false;
+scene.add(gridHelper);
 
 const blobTex = canvasTex((g, w) => {
   const grd = g.createRadialGradient(w/2, w/2, 0, w/2, w/2, w/2);
@@ -503,7 +541,7 @@ const blobTex = canvasTex((g, w) => {
   g.fillStyle = grd; g.fillRect(0, 0, w, w);
 }, 128, 128);
 const contactShadow = new THREE.Mesh(
-  new THREE.PlaneGeometry(2.6, 2.6),
+  new THREE.PlaneGeometry(1.55, 1.55),
   new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: 0.7, depthWrite: false })
 );
 contactShadow.rotation.x = -Math.PI / 2;
@@ -512,7 +550,7 @@ scene.add(contactShadow);
 
 const aimReticle = new THREE.Group();
 const aimRing = new THREE.Mesh(
-  new THREE.RingGeometry(0.38, 0.5, 32),
+  new THREE.RingGeometry(0.28, 0.38, 32),
   new THREE.MeshBasicMaterial({
     color: 0xe4c56a, transparent: true, opacity: 0.8,
     side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
@@ -520,7 +558,7 @@ const aimRing = new THREE.Mesh(
 );
 aimRing.rotation.x = -Math.PI / 2;
 const aimDot = new THREE.Mesh(
-  new THREE.CircleGeometry(0.08, 12),
+  new THREE.CircleGeometry(0.055, 12),
   new THREE.MeshBasicMaterial({
     color: 0xfff2b0, transparent: true, opacity: 0.9,
     blending: THREE.AdditiveBlending, depthWrite: false,
@@ -636,7 +674,7 @@ function addCrystalProp(x, z, s, color) {
   m.scale.y = 1.5;
   m.castShadow = true;
   scene.add(m);
-  const pl = new THREE.PointLight(color, 1.1, 6, 2);
+  const pl = new THREE.PointLight(color, 0.7, 4.2, 2);
   pl.position.set(x, s * 1.2, z);
   scene.add(pl);
   return m;
@@ -650,57 +688,96 @@ addPillar(-6, 12.5, 2.8, true);
 addPillar(8.5, 11, 3.4, false);
 addRuinBlock(-10, -18, 1.1, 1.4, 2.2, 0.4);
 addRuinBlock(13, -11, 1.6, 0.7, 1.1, -0.5);
-addCrystalProp(-8.2, -7.5, 0.42, 0x66a0ff);
-addCrystalProp(9.4, -8.8, 0.55, 0x88ccff);
-addCrystalProp(-4.5, 9.2, 0.32, 0xaa88ff);
-addCrystalProp(6.2, 8.4, 0.38, 0x66e0c8);
-addCrystalProp(15, 2, 0.28, 0xffaa66);
+addCrystalProp(-8.2, -7.5, 0.26, 0x66a0ff);
+addCrystalProp(9.4, -8.8, 0.32, 0x88ccff);
+addCrystalProp(-4.5, 9.2, 0.20, 0xaa88ff);
+addCrystalProp(6.2, 8.4, 0.22, 0x66e0c8);
+addCrystalProp(15, 2, 0.18, 0xffaa66);
+addCrystalProp(-16.5, -3.2, 0.16, 0x88aaff);
+addCrystalProp(18.4, -11, 0.2, 0xccaaff);
+addCrystalProp(-13, 14.5, 0.15, 0x66e0c8);
+addCrystalProp(11.8, 16.2, 0.17, 0xffcc88);
+addCrystalProp(-22, -18, 0.22, 0x7799ff);
+addCrystalProp(24, 8.5, 0.14, 0xffaa77);
+addCrystalProp(3.2, -27, 0.19, 0xaa88ff);
+addCrystalProp(-7.8, -24, 0.13, 0x88ddff);
+addCrystalProp(20.5, -22, 0.16, 0xffe0aa);
+
+const wisps = [];
+function addWisp(x, y, z, color, scale) {
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: TEX.glow, color, transparent: true, opacity: 0.42,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  spr.position.set(x, y, z);
+  spr.scale.set(scale, scale, 1);
+  scene.add(spr);
+  wisps.push({ spr, x, y, z, phase: Math.random() * Math.PI * 2, amp: 0.25 + Math.random() * 0.35 });
+}
+addWisp(-5.5, 1.4, -9, 0x88ccff, 0.42);
+addWisp(7.2, 1.8, -12, 0xffcc88, 0.36);
+addWisp(-11, 2.1, 4, 0xccaaff, 0.3);
+addWisp(13.5, 1.6, 6.5, 0x66e8c8, 0.34);
+addWisp(2.4, 2.6, -16, 0xaaccff, 0.28);
+addWisp(-18, 1.9, -8, 0xffaa77, 0.32);
+addWisp(16, 2.4, -19, 0xddbbff, 0.4);
+addWisp(-3, 1.3, 13, 0x88e0ff, 0.26);
+addWisp(9, 2.8, 18, 0xffe6aa, 0.3);
+addWisp(-14, 1.7, -22, 0x99aaff, 0.35);
 
 const portal = new THREE.Group();
-portal.position.set(0, 0, -20);
+portal.position.set(0, 0, -28);
 scene.add(portal);
 const portalMat = new THREE.MeshStandardMaterial({
-  color: 0x8866ff, emissive: 0x7744ff, emissiveIntensity: 2.8,
-  roughness: 0.22, metalness: 0.55, side: THREE.DoubleSide,
+  color: 0x6a58c8, emissive: 0x5533bb, emissiveIntensity: 1.7,
+  roughness: 0.28, metalness: 0.5, side: THREE.DoubleSide,
 });
-const arch = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.2, 14, 56), portalMat);
-arch.position.y = 4.5;
+const arch = new THREE.Mesh(new THREE.TorusGeometry(3.15, 0.09, 12, 64), portalMat);
+arch.position.y = 3.55;
 portal.add(arch);
-const pRingA = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.055, 8, 56), portalMat);
-const pRingB = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.04, 8, 48), portalMat);
-pRingA.position.y = 4.5;
-pRingB.position.y = 4.5;
-portal.add(pRingA, pRingB);
+const pRingA = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.032, 8, 56), portalMat);
+const pRingB = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.022, 8, 48), portalMat);
+const pRingC = new THREE.Mesh(
+  new THREE.TorusGeometry(3.55, 0.018, 8, 64),
+  new THREE.MeshStandardMaterial({
+    color: 0xc4a24e, emissive: 0x8a6a20, emissiveIntensity: 0.7,
+    roughness: 0.4, metalness: 0.45, transparent: true, opacity: 0.7,
+  })
+);
+pRingA.position.y = 3.55;
+pRingB.position.y = 3.55;
+pRingC.position.y = 3.55;
+portal.add(pRingA, pRingB, pRingC);
 const pDisc = new THREE.Mesh(
-  new THREE.CircleGeometry(3.3, 40),
+  new THREE.CircleGeometry(2.35, 40),
   new THREE.MeshBasicMaterial({
-    map: TEX.swirl, color: 0xccb0ff, transparent: true, opacity: 0.42,
+    map: TEX.swirl, color: 0xbb99ee, transparent: true, opacity: 0.28,
     side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false,
   })
 );
-pDisc.position.y = 4.5;
+pDisc.position.y = 3.55;
 portal.add(pDisc);
 const pCore = new THREE.Mesh(
-  new THREE.SphereGeometry(1.1, 16, 16),
+  new THREE.SphereGeometry(0.62, 16, 16),
   new THREE.MeshBasicMaterial({
-    color: 0xddccff, transparent: true, opacity: 0.35,
+    color: 0xccbbff, transparent: true, opacity: 0.28,
     blending: THREE.AdditiveBlending, depthWrite: false,
   })
 );
-pCore.position.y = 4.5;
+pCore.position.y = 3.55;
 portal.add(pCore);
 const pSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: TEX.glow, color: 0xaa88ff, transparent: true, opacity: 0.55,
+  map: TEX.glow, color: 0x9977dd, transparent: true, opacity: 0.38,
   blending: THREE.AdditiveBlending, depthWrite: false,
 }));
-pSprite.position.set(0, 4.5, 0);
-pSprite.scale.set(10, 10, 1);
+pSprite.position.set(0, 3.55, 0);
+pSprite.scale.set(6.2, 6.2, 1);
 portal.add(pSprite);
-const portalLight = new THREE.PointLight(0x9966ff, 14, 42, 1.5);
-portalLight.position.set(0, 4.5, 0);
+const portalLight = new THREE.PointLight(0x8866dd, 8, 32, 1.6);
+portalLight.position.set(0, 3.55, 0);
 portal.add(portalLight);
-addPillar(-5.6, -20.6, 7.4, false);
-addPillar(5.6, -20.6, 7.4, false);
+addPillar(-4.2, -28.5, 5.8, false);
+addPillar(4.2, -28.5, 5.8, false);
 
 const godRayGroup = new THREE.Group();
 scene.add(godRayGroup);
@@ -720,9 +797,9 @@ function makeGodRay(x, z, h, color, opacity) {
   godRayGroup.add(a, b);
   return [a, b];
 }
-makeGodRay(-1.6, -19.4, 13, 0xcc99ff, 0.16);
-makeGodRay(1.8, -18.8, 11, 0xaaccff, 0.12);
-makeGodRay(0.2, -20.4, 15, 0xffe6aa, 0.14);
+makeGodRay(-1.2, -27.2, 11, 0xcc99ff, 0.12);
+makeGodRay(1.4, -26.6, 9.5, 0xaaccff, 0.09);
+makeGodRay(0.15, -28.2, 12.5, 0xffe6aa, 0.10);
 makeGodRay(-7.5, -8, 8, 0x88aaff, 0.07);
 makeGodRay(10, 5, 9, 0xffcc88, 0.06);
 makeGodRay(-11, 4, 7, 0xffaa77, 0.05);
@@ -754,28 +831,28 @@ scene.add(dustPoints);
 function makeStaff() {
   const staff = new THREE.Group();
   const trim = stdMat(0xc4a24e, { metalness: 0.7, roughness: 0.32, emissive: 0x3a2a08, emissiveIntensity: 0.4 });
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 1.9, 8), trim);
-  shaft.position.y = 0.55;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 1.42, 8), trim);
+  shaft.position.y = 0.42;
   staff.add(shaft);
-  const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 6, 10), trim);
-  wrap.position.y = 1.35;
+  const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 6, 10), trim);
+  wrap.position.y = 1.02;
   staff.add(wrap);
   const orb = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.12, 1),
+    new THREE.IcosahedronGeometry(0.068, 1),
     new THREE.MeshStandardMaterial({
-      color: 0x66e8ff, emissive: 0x44ddff, emissiveIntensity: 2.8, roughness: 0.18, metalness: 0.4,
+      color: 0x66e8ff, emissive: 0x44ddff, emissiveIntensity: 2.4, roughness: 0.18, metalness: 0.4,
     })
   );
-  orb.position.y = 1.55;
+  orb.position.y = 1.16;
   staff.add(orb);
   const orbHalo = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: TEX.glow, color: 0x66e8ff, transparent: true, opacity: 0.7,
+    map: TEX.glow, color: 0x66e8ff, transparent: true, opacity: 0.55,
     blending: THREE.AdditiveBlending, depthWrite: false,
   }));
   orbHalo.position.copy(orb.position);
-  orbHalo.scale.set(0.7, 0.7, 1);
+  orbHalo.scale.set(0.38, 0.38, 1);
   staff.add(orbHalo);
-  const staffLight = new THREE.PointLight(0x66e8ff, 2.2, 7, 2);
+  const staffLight = new THREE.PointLight(0x66e8ff, 1.4, 5, 2);
   staffLight.position.copy(orb.position);
   staff.add(staffLight);
   staff.userData = { orb, orbHalo, staffLight };
@@ -785,20 +862,20 @@ function makeStaff() {
 function makeHoodLocal() {
   const g = new THREE.Group();
   const cloth = stdMat(0x0c0d14, { roughness: 0.9, metalness: 0.06, side: THREE.DoubleSide });
-  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.7), cloth);
-  hood.scale.set(1.25, 1.28, 1.32);
-  hood.position.set(0, 0.05, -0.02);
+  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.122, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), cloth);
+  hood.scale.set(1.06, 1.08, 1.10);
+  hood.position.set(0, 0.028, -0.012);
   g.add(hood);
-  const cowl = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.03, 8, 16, Math.PI * 1.2), cloth);
-  cowl.rotation.x = 1.15;
-  cowl.position.set(0, -0.04, 0.03);
+  const cowl = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.018, 8, 16, Math.PI * 1.15), cloth);
+  cowl.rotation.x = 1.12;
+  cowl.position.set(0, -0.028, 0.018);
   g.add(cowl);
   return g;
 }
 
 function makeGemMesh() {
   return new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.055, 0),
+    new THREE.OctahedronGeometry(0.036, 0),
     new THREE.MeshStandardMaterial({
       color: 0x66e8ff, emissive: 0x44ddff, emissiveIntensity: 3.2, roughness: 0.2, metalness: 0.5,
     })
@@ -819,7 +896,7 @@ function createImprovedMage() {
   hips.position.y = 0.94;
   root.add(hips);
 
-  const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.58, 1.15, 10, 1, true), clothDark);
+  const cloak = new THREE.Mesh(new THREE.ConeGeometry(0.48, 1.05, 10, 1, true), clothDark);
   cloak.position.set(0, -0.22, -0.08);
   cloak.castShadow = true;
   hips.add(cloak);
@@ -902,6 +979,13 @@ function createImprovedMage() {
     staffLight: staff.userData.staffLight, staff, glow,
     eyes: [eyeL, eyeR],
   };
+  const box = new THREE.Box3().setFromObject(root);
+  const size = new THREE.Vector3();
+  box.getSize(size);
+  const fs = 1.12 / Math.max(size.y, 0.2);
+  root.scale.setScalar(fs);
+  box.setFromObject(root);
+  root.position.y -= box.min.y;
   return root;
 }
 
@@ -922,7 +1006,7 @@ function rigXbot(gltf) {
   const box = new THREE.Box3().setFromObject(model);
   const size = new THREE.Vector3();
   box.getSize(size);
-  const s = 1.74 / Math.max(size.y, 0.2);
+  const s = 1.12 / Math.max(size.y, 0.2);
   model.scale.setScalar(s);
   box.setFromObject(model);
   model.position.y -= box.min.y;
@@ -937,7 +1021,7 @@ function rigXbot(gltf) {
       const nm = m.clone();
       if (nm.map) nm.map = null;
       if (nm.normalMap) nm.normalMap = null;
-      nm.color.setHex(0x14161e);
+      nm.color.setHex(0x101218);
       nm.roughness = 0.74;
       nm.metalness = 0.28;
       nm.emissive.setHex(0x0a080c);
@@ -958,15 +1042,15 @@ function rigXbot(gltf) {
 
   const hood = makeHoodLocal();
   if (head) {
-    hood.scale.setScalar(1.15);
+    hood.scale.setScalar(0.92);
     head.add(hood);
     const glow = new THREE.MeshStandardMaterial({
       color: 0x66e8ff, emissive: 0x44ddff, emissiveIntensity: 3.4, roughness: 0.2,
     });
-    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), glow);
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), glow);
     const eyeR = eyeL.clone();
-    eyeL.position.set(-0.03, 0.04, 0.09);
-    eyeR.position.set(0.03, 0.04, 0.09);
+    eyeL.position.set(-0.026, 0.032, 0.078);
+    eyeR.position.set(0.026, 0.032, 0.078);
     head.add(eyeL, eyeR);
     root.userData.eyes = [eyeL, eyeR];
     root.userData.glow = glow;
@@ -974,28 +1058,28 @@ function rigXbot(gltf) {
 
   const gem = makeGemMesh();
   if (spine) {
-    gem.position.set(0, 0.06, 0.12);
+    gem.position.set(0, 0.045, 0.10);
     spine.add(gem);
     const belt = new THREE.Mesh(
-      new THREE.TorusGeometry(0.13, 0.018, 6, 16),
+      new THREE.TorusGeometry(0.10, 0.012, 6, 16),
       stdMat(0xc4a24e, { metalness: 0.72, roughness: 0.3, emissive: 0x3a2a08, emissiveIntensity: 0.45 })
     );
     belt.rotation.x = Math.PI / 2;
     belt.position.set(0, -0.08, 0);
     spine.add(belt);
   } else {
-    gem.position.set(0, 1.15, 0.16);
+    gem.position.set(0, 0.72, 0.10);
     root.add(gem);
   }
 
   const staff = makeStaff();
   if (hand) {
     hand.add(staff);
-    staff.scale.setScalar(1 / s);
-    staff.position.set(0, 0.09, 0.02);
-    staff.rotation.set(0, 0, -0.35);
+    staff.scale.setScalar(1);
+    staff.position.set(0, 0.06, 0.015);
+    staff.rotation.set(0, 0, -0.32);
   } else {
-    staff.position.set(0.28, 0.9, 0.12);
+    staff.position.set(0.18, 0.58, 0.08);
     root.add(staff);
   }
 
@@ -1409,7 +1493,7 @@ function staffWorld() {
     orb.getWorldPosition(tmpV);
     return tmpV.clone();
   }
-  return player.position.clone().add(new THREE.Vector3(0.25, 1.55, 0.15));
+  return player.position.clone().add(new THREE.Vector3(0.16, 0.95, 0.10));
 }
 
 function damageAt(pos, radius) {
@@ -1624,7 +1708,7 @@ function meteorImpact(p) {
 
 function castRadiant() {
   const p = player.position.clone();
-  p.y = 1.15;
+  p.y = 0.72;
   const c = spellColor(3);
   const k = spellInt(3);
   spawnFlashSphere(p, c, 7.2, 0.5);
@@ -1756,7 +1840,7 @@ const canvas = renderer.domElement;
 
 function doJump() {
   if (!state.started || !state.inputReady) return;
-  if (onGround) { jumpV = 7.2; onGround = false; }
+  if (onGround) { jumpV = 6.15; onGround = false; }
 }
 
 function requestLockIfDesktop() {
@@ -2117,12 +2201,14 @@ function updateAim() {
   if (raycaster.ray.intersectPlane(GROUND, hit)) {
     const d = hit.clone().sub(player.position);
     d.y = 0;
-    if (d.length() > 22) d.setLength(22);
+    const len = d.length();
+    if (len > 9.5) d.setLength(9.5);
+    else if (len < 3.2) d.setLength(3.2);
     state.aim.copy(player.position).add(d);
-    state.aim.y = 0.1;
+    state.aim.y = 0.08;
   } else {
-    state.aim.copy(player.position).add(playerFacing.clone().multiplyScalar(10));
-    state.aim.y = 0.1;
+    state.aim.copy(player.position).add(playerFacing.clone().multiplyScalar(6.5));
+    state.aim.y = 0.08;
   }
   aimReticle.position.x = state.aim.x;
   aimReticle.position.z = state.aim.z;
@@ -2176,13 +2262,13 @@ function updatePlayer(dt) {
       player.rotation.y = Math.atan2(playerFacing.x, playerFacing.z);
     }
   }
-  const speed = 6.4;
+  const speed = 5.05;
   playerVel.x = wish.x * speed;
   playerVel.z = wish.z * speed;
   player.position.x += playerVel.x * dt;
   player.position.z += playerVel.z * dt;
-  player.position.x = THREE.MathUtils.clamp(player.position.x, -28, 28);
-  player.position.z = THREE.MathUtils.clamp(player.position.z, -28, 22);
+  player.position.x = THREE.MathUtils.clamp(player.position.x, -36, 36);
+  player.position.z = THREE.MathUtils.clamp(player.position.z, -34, 28);
 
   if (!onGround) {
     jumpV -= 22 * dt;
@@ -2239,15 +2325,15 @@ function updatePlayer(dt) {
 }
 
 function updateCamera(dt) {
-  const back = 6.5;
-  const height = 3.2;
-  const lookH = 1.4;
+  const back = 13.5;
+  const height = 6.2;
+  const lookH = 0.95;
   const ox = Math.sin(state.yaw) * Math.cos(state.pitch);
   const oz = Math.cos(state.yaw) * Math.cos(state.pitch);
   const oy = Math.sin(state.pitch);
   camPos.set(
     player.position.x + ox * back,
-    player.position.y + height - oy * 3.2,
+    player.position.y + height - oy * 7.2,
     player.position.z + oz * back
   );
   camTarget.set(player.position.x, player.position.y + lookH, player.position.z);
@@ -2369,11 +2455,11 @@ function updateWorld(dt) {
   pRingA.rotation.z = state.time * 0.55;
   pRingB.rotation.z = -state.time * 0.8;
   pDisc.rotation.z = -state.time * 0.35;
-  pDisc.material.opacity = (0.32 + Math.sin(state.time * 2.1) * 0.08) * vfx.portalGlow;
+  pDisc.material.opacity = (0.22 + Math.sin(state.time * 2.1) * 0.06) * vfx.portalGlow;
   pCore.scale.setScalar(1 + Math.sin(state.time * 2.4) * 0.08);
-  portalLight.intensity = (12 + Math.sin(state.time * 2) * 3) * vfx.portalGlow;
-  pSprite.material.opacity = 0.45 * vfx.portalGlow;
-  arch.material.emissiveIntensity = 2.4 * vfx.portalGlow;
+  portalLight.intensity = (7 + Math.sin(state.time * 2) * 1.8) * vfx.portalGlow;
+  pSprite.material.opacity = 0.32 * vfx.portalGlow;
+  arch.material.emissiveIntensity = 1.55 * vfx.portalGlow;
   if (Math.random() < (MOBILE ? 0.2 : 0.5) * vfx.portalGlow) {
     const a = Math.random() * Math.PI * 2;
     const r = 1.1 + Math.random() * 2.4;
@@ -2392,6 +2478,13 @@ function updateWorld(dt) {
     }
     dustGeo.attributes.position.needsUpdate = true;
   }
+  for (const w of wisps) {
+    w.spr.position.x = w.x + Math.sin(state.time * 0.45 + w.phase) * w.amp;
+    w.spr.position.y = w.y + Math.sin(state.time * 0.7 + w.phase * 1.3) * (w.amp * 0.7);
+    w.spr.position.z = w.z + Math.cos(state.time * 0.38 + w.phase) * w.amp;
+    w.spr.material.opacity = 0.28 + Math.sin(state.time * 1.4 + w.phase) * 0.14;
+  }
+  if (typeof pRingC !== "undefined") pRingC.rotation.z = state.time * 0.18;
   stars.rotation.y = state.time * 0.004;
   if (state.flash > 0) {
     state.flash = Math.max(0, state.flash - dt * 2.4);
