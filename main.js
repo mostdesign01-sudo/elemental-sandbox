@@ -5,7 +5,6 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
 
 const SPELLS = [
   { id: 0, name: "Fire Strike",     color: "#ff6a1a", hex: 0xff6a1a, cd: 0.48 },
@@ -15,12 +14,7 @@ const SPELLS = [
   { id: 4, name: "Pillar of Light", color: "#fff4c2", hex: 0xfff4c2, cd: 1.75 },
 ];
 
-const SAMBA_URLS = [
-  "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/fbx/Samba%20Dancing.fbx",
-  "https://threejs.org/examples/models/fbx/Samba%20Dancing.fbx",
-];
-const XBOT_URL = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb";
-const RIGGED_URL = "https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/RiggedFigure/glTF-Binary/RiggedFigure.glb";
+const HUMAN_URL = "./models/human.glb";
 
 const tmpV = new THREE.Vector3();
 const tmpV2 = new THREE.Vector3();
@@ -849,7 +843,15 @@ function keepHumanMaterials(root) {
         m.map.needsUpdate = true;
       }
       if (m.normalMap) m.normalMap.needsUpdate = true;
-      if ("envMapIntensity" in m) m.envMapIntensity = 0.35;
+      if (m.emissiveMap) {
+        m.emissiveMap.colorSpace = THREE.SRGBColorSpace;
+        m.emissiveMap.needsUpdate = true;
+      }
+      if ("envMapIntensity" in m) m.envMapIntensity = 0.55;
+      if (m.color && m.map) m.color.lerp(new THREE.Color(0xffffff), 0.18);
+      if ("roughness" in m && m.roughness > 0.88) m.roughness = 0.7;
+      if ("metalness" in m && !m.metalnessMap) m.metalness = Math.min(m.metalness || 0, 0.08);
+      m.needsUpdate = true;
     }
   });
 }
@@ -923,24 +925,23 @@ function attachHumanSockets(root, model) {
   const rUpLeg = boneBy(model, ["RightUpLeg"]);
   const palmGlow = makePalmGlow();
   root.add(palmGlow);
-  const fill = new THREE.PointLight(0xffe6c8, 0.85, 3.8, 2);
-  fill.position.set(0.22, 1.08, 0.48);
+  const fill = new THREE.PointLight(0xfff2dc, 2.6, 5.8, 1.45);
+  fill.position.set(0.18, 1.32, 0.92);
   root.add(fill);
-  return { hand, head, rArm, rFore, lArm, lUpLeg, rUpLeg, palmGlow, fill };
+  const key = new THREE.PointLight(0xffe8c4, 1.85, 4.6, 1.6);
+  key.position.set(-0.42, 1.55, 0.62);
+  root.add(key);
+  const hemiLocal = new THREE.HemisphereLight(0xfff6ea, 0x3a2818, 1.05);
+  hemiLocal.position.set(0, 1.35, 0);
+  root.add(hemiLocal);
+  return { hand, head, rArm, rFore, lArm, lUpLeg, rUpLeg, palmGlow, fill, key, hemiLocal };
 }
 
-function bindLocomotion(model, ownClips, xbotGltf) {
+function bindLocomotion(model, ownClips) {
   const mixer = new THREE.AnimationMixer(model);
-  const foreign = (xbotGltf && xbotGltf.animations) ? xbotGltf.animations : [];
-  const idleSrc = pickClip(foreign, /idle/i);
-  const walkSrc = pickClip(foreign, /walk/i);
-  let idleClip = idleSrc ? remapClipToRig(idleSrc, model) : null;
-  let walkClip = walkSrc ? remapClipToRig(walkSrc, model) : null;
-  let sambaIdle = false;
-  if (!idleClip && ownClips[0]) {
-    idleClip = ownClips[0];
-    sambaIdle = true;
-  }
+  let idleClip = ownClips && ownClips[0] ? ownClips[0] : null;
+  let walkClip = null;
+  let sambaIdle = !!idleClip;
   const idle = idleClip ? mixer.clipAction(idleClip) : null;
   const walk = walkClip ? mixer.clipAction(walkClip) : null;
   if (idle) {
@@ -959,7 +960,7 @@ function bindLocomotion(model, ownClips, xbotGltf) {
   return { mixer, idle, walk, sambaIdle, useProcWalk: !walk };
 }
 
-function rigTexturedHuman(model, clips, xbotGltf, kind, sourceUrl) {
+function rigTexturedHuman(model, clips, kind, sourceUrl) {
   keepHumanMaterials(model);
   const root = new THREE.Group();
   const hold = new THREE.Group();
@@ -967,7 +968,7 @@ function rigTexturedHuman(model, clips, xbotGltf, kind, sourceUrl) {
   fitToHeight(hold, 1.12);
   root.add(hold);
   const socks = attachHumanSockets(root, model);
-  const loco = bindLocomotion(model, clips || [], xbotGltf);
+  const loco = bindLocomotion(model, clips || []);
   root.userData = {
     kind,
     sourceUrl,
@@ -1202,11 +1203,6 @@ function finishLoad(root, kind) {
   setBootReady();
 }
 
-function loadFBX(url) {
-  return new Promise((resolve, reject) => {
-    new FBXLoader().load(url, resolve, undefined, reject);
-  });
-}
 function loadGLTF(url) {
   return new Promise((resolve, reject) => {
     new GLTFLoader().load(url, resolve, undefined, reject);
@@ -1219,51 +1215,18 @@ function withTimeout(promise, ms, label) {
   ]);
 }
 
-async function trySamba() {
-  for (const url of SAMBA_URLS) {
-    try {
-      const fbx = await withTimeout(loadFBX(url), 14000, "samba-timeout");
-      if (fbx) return { fbx, url };
-    } catch (err) {
-      /* try next host */
-    }
-  }
-  return null;
-}
-
 async function loadCaster() {
-  const xbotP = loadGLTF(XBOT_URL).catch(() => null);
-  const samba = await trySamba();
-  if (samba) {
-    const xbot = await Promise.race([
-      xbotP,
-      new Promise((r) => setTimeout(() => r(null), 2800)),
-    ]);
-    try {
-      const root = rigTexturedHuman(
-        samba.fbx,
-        samba.fbx.animations || [],
-        xbot,
-        "samba",
-        samba.url
-      );
-      finishLoad(root, "samba");
-      return;
-    } catch (err) {
-      /* fall through */
-    }
-  }
   try {
-    const gltf = await withTimeout(loadGLTF(RIGGED_URL), 8000, "rigged-timeout");
+    const gltf = await withTimeout(loadGLTF(HUMAN_URL), 20000, "human-timeout");
+    const model = gltf.scene || gltf.scenes[0];
+    if (!model) throw new Error("human-empty");
     const root = rigTexturedHuman(
-      gltf.scene,
+      model,
       gltf.animations || [],
-      null,
-      "rigged",
-      RIGGED_URL
+      "samba",
+      HUMAN_URL
     );
-    finishLoad(root, "rigged");
-    return;
+    finishLoad(root, "samba");
   } catch (err) {
     finishLoad(null, "fallback");
   }

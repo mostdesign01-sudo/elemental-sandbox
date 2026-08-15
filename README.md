@@ -17,7 +17,7 @@ python3 -m http.server 8080
 
 然后浏览器打开：<http://localhost:8080/>
 
-首次需要能访问 CDN（jsDelivr 上的 Three.js r160.1、Mixamo Samba Dancing.fbx、Google Fonts）。
+首次需要能访问 CDN（jsDelivr 上的 Three.js r160.1、Google Fonts）。角色模型在仓库 `models/human.glb`，由 Pages 同源提供。
 
 ## 手机怎么玩
 
@@ -44,12 +44,14 @@ python3 -m http.server 8080
 4. **Radiant Vision** — 神光环 + 光柱脉冲
 5. **Pillar of Light** — 垂直圣光柱 + 地面符印
 
-角色优先加载 Three 示例的 Mixamo Samba Dancing.fbx（保留原贴图与人脸）。加载失败时使用明显的程序人形。右侧 **VFX Editor** 可调 Bloom / 雾 / 曝光 / 尘埃 / God Rays 以及各法术颜色与强度。
+角色加载同源 `./models/human.glb`（Mixamo Samba Dancing，保留皮肤/脸/头发/衣服贴图）。不再使用 Xbot。加载失败时才用程序人形。右侧 **VFX Editor** 可调 Bloom / 雾 / 曝光 / 尘埃 / God Rays 以及各法术颜色与强度。
 
 ## 文件
 
 - `index.html` — 页面、HUD、VFX Editor、触控层、CDN import map
 - `main.js` — 场景、GLTF 角色、粒子、法术、镜头、触控
+- `models/human.glb` — Mixamo Samba 施法者（同源）
+- `models/samba.fbx` — 原始 FBX 备份
 - `elemental-sandbox-mobile.html` — 单文件手机备用（UMD）
 - `README.md` — 本说明
 
